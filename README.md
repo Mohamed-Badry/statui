@@ -112,6 +112,17 @@ defaults < global < local < CLI
 3.  Local config (`./statui.toml`)
 4.  CLI arguments (`statui my_config.toml -i 10 -t 3`)
 
+### Environment Variables (`.env`)
+
+You can reference environment variables in URLs, headers, request bodies (including nested JSON), and `basic_auth` using `${VAR}` (errors if unset) or `${VAR:-fallback}` (uses a default value).
+
+`.env` files are loaded automatically in this priority order (first match wins):
+
+1. Existing shell environment variables
+2. `.env` next to the config file passed via CLI
+3. `.env` in the current working directory (or parent directories)
+4. `.env` in the global config directory (`~/.config/statui/.env`)
+
 ### Example `statui.toml`
 ```toml
 # -----------------------------------------------

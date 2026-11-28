@@ -101,9 +101,9 @@ impl StatuiConfig {
         // default config
         let mut builder = Config::builder().add_source(Config::try_from(&StatuiConfig::default())?);
 
-        if let Some(proj_dirs) = ProjectDirs::from(APP_QUALIFIER, APP_ORGANIZATION, APP_NAME) {
+        if let Some(config_dir) = get_config_dir_path() {
             // merge global config
-            let global_config_path = proj_dirs.config_dir().join("config.toml");
+            let global_config_path = config_dir.join("config.toml");
             builder = builder.add_source(File::from(global_config_path).required(false));
         }
 
@@ -127,12 +127,19 @@ impl StatuiConfig {
     }
 }
 
+pub fn get_config_dir_path() -> Option<PathBuf> {
+    if let Some(proj_dirs) = ProjectDirs::from(APP_QUALIFIER, APP_ORGANIZATION, APP_NAME) {
+        Some(proj_dirs.config_dir().to_path_buf())
+    } else {
+        None
+    }
+}
+
 // Helper function I use in the welcome message to show the user where to put the config file
 pub fn get_default_config_dir() -> String {
-    if let Some(proj_dirs) = ProjectDirs::from(APP_QUALIFIER, APP_ORGANIZATION, APP_NAME) {
-        proj_dirs.config_dir().to_string_lossy().to_string()
-    } else {
-        "your system config directory".to_string()
+    match get_config_dir_path() {
+        Some(config_dir) => config_dir.to_string_lossy().to_string(),
+        None => "your system config directory".to_string(),
     }
 }
 
