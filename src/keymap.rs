@@ -11,6 +11,7 @@ pub fn default_keymap() -> KeyMap {
     let mut m: KeyMap = HashMap::new();
 
     m.insert((KeyCode::Char('q'), KeyModifiers::NONE), Quit);
+    m.insert((KeyCode::Char('c'), KeyModifiers::CONTROL), Quit);
 
     // Movement
     m.insert((KeyCode::Char('j'), KeyModifiers::NONE), MoveDown);
