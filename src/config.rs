@@ -36,6 +36,13 @@ pub struct BasicAuth {
     pub password: Option<String>,
 }
 
+#[derive(Debug, Clone, Default)]
+pub struct ConfigOptions {
+    pub path: Option<PathBuf>,
+    pub interval: Option<u64>,
+    pub timeout: Option<u64>,
+}
+
 /// The configuration for a single endpoint.
 ///
 /// This maps directly to the `[[endpoints]]` block in statui.toml.
@@ -85,11 +92,10 @@ impl StatuiConfig {
     /// the global app config (in ~/.config/statui/config.toml for linux or wherever
     /// it is for other systems), and the config at the path passed in the first argument
     /// (if no arguments were passed statui.toml is used by default).
-    pub fn build(mut args: impl Iterator<Item = String>) -> Result<StatuiConfig> {
-        args.next();
-        let local_config_path: String = match args.next() {
-            Some(arg) => arg,
-            None => "statui.toml".to_string(),
+    pub fn build(config_options: ConfigOptions) -> Result<StatuiConfig> {
+        let local_config_path = match config_options.path {
+            Some(path) => File::from(path).required(true),
+            None => File::from(Path::new("statui.toml")).required(false),
         };
 
         // default config
@@ -102,7 +108,11 @@ impl StatuiConfig {
         }
 
         // merge local config
-        builder = builder.add_source(File::from(Path::new(&local_config_path)).required(false));
+        builder = builder.add_source(local_config_path);
+
+        builder = builder
+            .set_override_option("default_interval", config_options.interval)?
+            .set_override_option("default_timeout", config_options.timeout)?;
 
         let mut config = builder.build()?.try_deserialize::<StatuiConfig>()?;
 

@@ -103,10 +103,14 @@ statui dev_registries.toml
 
 Statui uses a layered configuration system. It loads settings in this order (last one wins):
 
+```
+defaults < global < local < CLI
+```
+
 1.  Built-in defaults (60s interval, 5s timeout)
 2.  Global config (`~/.config/statui/config.toml` on Linux/Mac)
 3.  Local config (`./statui.toml`)
-4.  CLI arguments (`statui my_config.toml`)
+4.  CLI arguments (`statui my_config.toml -i 10 -t 3`)
 
 ### Example `statui.toml`
 ```toml

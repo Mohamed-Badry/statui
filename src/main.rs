@@ -8,8 +8,6 @@ mod shellexpand;
 mod state;
 mod ui;
 
-use std::env;
-
 use clap::Parser;
 use color_eyre::Result;
 use tokio::sync::mpsc::{self, Receiver, Sender};
@@ -22,17 +20,23 @@ const RESULT_BUFFER_SIZE: usize = 100;
 
 #[tokio::main]
 async fn main() -> Result<()> {
+    let cli = cli::Cli::parse();
+
     dotenvy::dotenv().ok();
 
     color_eyre::config::HookBuilder::default()
         .display_location_section(false)
         .install()?;
 
-    let cli = cli::Cli::parse();
+    if cli.init {
+        return Ok(());
+    };
 
-    // TODO: refactor the config builder and decouple it from the cli args.
-    // and pass the parsed cli args to the config builder.
-    let conf = StatuiConfig::build(env::args())?;
+    let conf = StatuiConfig::build(config::ConfigOptions {
+        path: cli.config_path,
+        interval: cli.interval,
+        timeout: cli.timeout,
+    })?;
 
     let (tx, rx): (Sender<CheckResult>, Receiver<CheckResult>) = mpsc::channel(RESULT_BUFFER_SIZE);
 

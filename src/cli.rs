@@ -6,8 +6,8 @@ use clap::Parser;
 #[command(version, about, long_about = None)]
 pub struct Cli {
     /// Path to a custom config file (defaults to ./statui.toml)
-    #[arg(value_name = "FILE")]
-    pub config: Option<PathBuf>,
+    #[arg(value_name = "FILE", value_hint = clap::ValueHint::FilePath)]
+    pub config_path: Option<PathBuf>,
 
     /// Create a starter statui.toml in the current directory (or at FILE) and exit
     #[arg(long, conflicts_with_all = ["interval", "timeout"])]
