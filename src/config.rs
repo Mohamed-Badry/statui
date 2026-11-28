@@ -1,7 +1,8 @@
 use color_eyre::Result;
-use config::{Config, File};
+use config::{Config, File, FileFormat};
 use directories::ProjectDirs;
 use serde::{Deserialize, Serialize};
+use std::borrow::Cow;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
@@ -36,9 +37,20 @@ pub struct BasicAuth {
     pub password: Option<String>,
 }
 
+#[derive(Debug, Default, Clone)]
+pub enum ConfigSource {
+    /// Merge global config (~/.config/statui/config.toml) with optional ./statui.toml
+    #[default]
+    Default,
+    /// Merge global config with an explicit, required config file
+    File(PathBuf),
+    /// Load an embedded preset TOML string directly (isolated from global config)
+    Embedded(Cow<'static, str>),
+}
+
 #[derive(Debug, Clone, Default)]
 pub struct ConfigOptions {
-    pub path: Option<PathBuf>,
+    pub source: ConfigSource,
     pub interval: Option<u64>,
     pub timeout: Option<u64>,
 }
@@ -88,27 +100,31 @@ impl Default for StatuiConfig {
 }
 
 impl StatuiConfig {
-    /// Function to build a Configuration by combining the default config,
-    /// the global app config (in ~/.config/statui/config.toml for linux or wherever
-    /// it is for other systems), and the config at the path passed in the first argument
-    /// (if no arguments were passed statui.toml is used by default).
+    /// Build a `StatuiConfig` by layering built-in defaults, config files (or an embedded
+    /// preset), and optional CLI overrides, then expanding environment variables.
     pub fn build(config_options: ConfigOptions) -> Result<StatuiConfig> {
-        let local_config_path = match config_options.path {
-            Some(path) => File::from(path).required(true),
-            None => File::from(Path::new("statui.toml")).required(false),
-        };
-
         // default config
         let mut builder = Config::builder().add_source(Config::try_from(&StatuiConfig::default())?);
 
-        if let Some(config_dir) = get_config_dir_path() {
-            // merge global config
-            let global_config_path = config_dir.join("config.toml");
-            builder = builder.add_source(File::from(global_config_path).required(false));
+        match config_options.source {
+            ConfigSource::Default => {
+                if let Some(config_dir) = get_config_dir_path() {
+                    builder = builder
+                        .add_source(File::from(config_dir.join("config.toml")).required(false));
+                }
+                builder = builder.add_source(File::from(Path::new("statui.toml")).required(false));
+            }
+            ConfigSource::File(path) => {
+                if let Some(config_dir) = get_config_dir_path() {
+                    builder = builder
+                        .add_source(File::from(config_dir.join("config.toml")).required(false));
+                }
+                builder = builder.add_source(File::from(path).required(true));
+            }
+            ConfigSource::Embedded(toml) => {
+                builder = builder.add_source(File::from_str(&toml, FileFormat::Toml));
+            }
         }
-
-        // merge local config
-        builder = builder.add_source(local_config_path);
 
         builder = builder
             .set_override_option("default_interval", config_options.interval)?
@@ -128,11 +144,8 @@ impl StatuiConfig {
 }
 
 pub fn get_config_dir_path() -> Option<PathBuf> {
-    if let Some(proj_dirs) = ProjectDirs::from(APP_QUALIFIER, APP_ORGANIZATION, APP_NAME) {
-        Some(proj_dirs.config_dir().to_path_buf())
-    } else {
-        None
-    }
+    ProjectDirs::from(APP_QUALIFIER, APP_ORGANIZATION, APP_NAME)
+        .map(|proj_dirs| proj_dirs.config_dir().to_path_buf())
 }
 
 // Helper function I use in the welcome message to show the user where to put the config file

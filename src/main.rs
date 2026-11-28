@@ -8,17 +8,18 @@ mod shellexpand;
 mod state;
 mod ui;
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use clap::Parser;
-use color_eyre::Result;
+use color_eyre::{Result, eyre::bail};
 use tokio::sync::mpsc::{self, Receiver, Sender};
 
 use crate::backend::CheckResult;
-use crate::config::StatuiConfig;
+use crate::config::{ConfigOptions, ConfigSource, StatuiConfig};
 use crate::state::App;
 
 const RESULT_BUFFER_SIZE: usize = 100;
+const STARTER_CONFIG: &str = include_str!("../statui.toml");
 
 #[tokio::main]
 async fn main() -> Result<()> {
@@ -29,13 +30,21 @@ async fn main() -> Result<()> {
         .install()?;
 
     if cli.init {
-        return Ok(());
+        return init_config(cli.config_path, cli.preset);
+    }
+
+    if cli.preset.is_none() {
+        load_dotenv(cli.config_path.as_deref());
+    }
+
+    let source = match (cli.config_path, cli.preset) {
+        (_, Some(preset)) => ConfigSource::Embedded(preset.toml_str()),
+        (Some(path), None) => ConfigSource::File(path),
+        (None, None) => ConfigSource::Default,
     };
 
-    load_dotenv(cli.config_path.as_deref());
-
-    let conf = StatuiConfig::build(config::ConfigOptions {
-        path: cli.config_path,
+    let conf = StatuiConfig::build(ConfigOptions {
+        source,
         interval: cli.interval,
         timeout: cli.timeout,
     })?;
@@ -53,6 +62,29 @@ async fn main() -> Result<()> {
 
     ratatui::restore();
     app_result
+}
+
+fn init_config(target: Option<PathBuf>, preset: Option<cli::Preset>) -> Result<()> {
+    let path = target.unwrap_or_else(|| PathBuf::from("statui.toml"));
+    if path.exists() {
+        bail!(
+            "'{}' already exists. Remove it or pass a different path to --init.",
+            path.display()
+        );
+    }
+
+    if let Some(parent) = path.parent()
+        && !parent.as_os_str().is_empty()
+    {
+        std::fs::create_dir_all(parent)?;
+    }
+
+    let content = preset
+        .map(|p| p.toml_str())
+        .unwrap_or(std::borrow::Cow::Borrowed(STARTER_CONFIG));
+    std::fs::write(&path, content.as_ref())?;
+    println!("Created '{}'", path.display());
+    Ok(())
 }
 
 fn load_dotenv(config_path: Option<&Path>) {
