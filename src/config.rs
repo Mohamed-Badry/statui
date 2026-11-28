@@ -293,4 +293,38 @@ mod tests {
         assert!(endpoint.body.is_none());
         assert_eq!(endpoint.basic_auth, None);
     }
+
+    #[test]
+    fn test_build_embedded_with_cli_overrides() {
+        let toml_str = r#"
+            default_interval = 30
+            default_timeout = 10
+
+            [[endpoints]]
+            name = "Example"
+            url = "https://example.com"
+        "#;
+
+        let conf = StatuiConfig::build(ConfigOptions {
+            source: ConfigSource::Embedded(Cow::Borrowed(toml_str)),
+            interval: Some(5),
+            timeout: Some(2),
+        })
+        .expect("Embedded config should build");
+
+        assert_eq!(conf.default_interval, 5);
+        assert_eq!(conf.default_timeout, 2);
+        assert_eq!(conf.endpoints.len(), 1);
+        assert_eq!(conf.endpoints[0].name, "Example");
+    }
+
+    #[test]
+    fn test_build_missing_explicit_file_errors() {
+        let result = StatuiConfig::build(ConfigOptions {
+            source: ConfigSource::File(PathBuf::from("definitely_does_not_exist_statui.toml")),
+            ..Default::default()
+        });
+
+        assert!(result.is_err());
+    }
 }

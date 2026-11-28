@@ -69,3 +69,37 @@ pub struct Cli {
     #[arg(short, long, value_name = "SECONDS", value_parser = clap::value_parser!(u64).range(1..))]
     pub timeout: Option<u64>,
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::config::{ConfigOptions, ConfigSource, StatuiConfig};
+
+    #[test]
+    fn test_all_embedded_presets_build_cleanly() {
+        let mut individual_total = 0;
+
+        for preset in [Preset::Dev, Preset::Ai, Preset::Cloud] {
+            let conf = StatuiConfig::build(ConfigOptions {
+                source: ConfigSource::Embedded(preset.toml_str()),
+                ..Default::default()
+            })
+            .unwrap_or_else(|e| panic!("Preset {:?} failed to build: {e}", preset));
+
+            assert!(
+                !conf.endpoints.is_empty(),
+                "Preset {:?} should define at least one endpoint",
+                preset
+            );
+            individual_total += conf.endpoints.len();
+        }
+
+        let all_conf = StatuiConfig::build(ConfigOptions {
+            source: ConfigSource::Embedded(Preset::All.toml_str()),
+            ..Default::default()
+        })
+        .expect("Preset::All failed to build");
+
+        assert_eq!(all_conf.endpoints.len(), individual_total);
+    }
+}
