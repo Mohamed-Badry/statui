@@ -44,26 +44,29 @@ It features a high-performance async backend that ensures the UI never freezes, 
 
 ## Installation
 
-### Option 1: Quick Install (Binary)
-Use `cargo-binstall` to get the pre-built binary instantly:
+### Shell Script (Linux / macOS)
 ```bash
-cargo binstall statui
+curl -fsSL https://raw.githubusercontent.com/Mohamed-Badry/statui/main/install.sh | sh
 ```
 
-### Option 2: Install using cargo
-Installs statui from crates.io and compiles it for your device:
+### Cargo
 ```bash
-cargo install statui
+cargo binstall statui # Pre-built binary
+```
+```bash
+cargo install statui  # Compile from crates.io
 ```
 
-### Option 3: From Source
+### Nix
 ```bash
-cargo install --git https://github.com/Mohamed-Badry/statui statui
+nix run github:Mohamed-Badry/statui             # Try without installing
+```
+```bash
+nix profile install github:Mohamed-Badry/statui # Install permanently
 ```
 
-### Option 4: From Github
-
-Open the releases in the sidebar and install the binary for your device.
+### Pre-built Binaries
+Download directly from [GitHub Releases](https://github.com/Mohamed-Badry/statui/releases).
 
 ---
 
