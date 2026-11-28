@@ -19,9 +19,10 @@ pub fn render_latency_stats(endpoint_state: &EndpointState, frame: &mut Frame, a
     let h = latency_stats_lines.len() as u16;
     let w = latency_stats_lines
         .iter()
-        .map(|line| line.width())
+        .map(|line| line.width() as u16)
         .max()
-        .unwrap_or(0) as u16;
+        .unwrap_or(0)
+        .max(12);
 
     let par = Paragraph::new(latency_stats_lines).block(block).centered();
 

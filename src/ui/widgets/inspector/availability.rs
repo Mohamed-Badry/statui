@@ -17,9 +17,10 @@ pub fn render_availability_stats(endpoint_state: &EndpointState, frame: &mut Fra
     let h = avail_stats_lines.len() as u16;
     let w = avail_stats_lines
         .iter()
-        .map(|line| line.width())
+        .map(|line| line.width() as u16)
         .max()
-        .unwrap_or(0) as u16;
+        .unwrap_or(0)
+        .max(14);
 
     let par = Paragraph::new(avail_stats_lines).block(block).centered();
 
