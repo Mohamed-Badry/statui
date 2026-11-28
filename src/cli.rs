@@ -20,8 +20,8 @@ impl Preset {
             Preset::All => {
                 let mut combined = String::from(
                     "# Combined preset: Dev Registries + AI & LLM + Cloud & Infrastructure\n\
-                     default_interval = 60\n\
-                     default_timeout = 10\n",
+                     default_interval = 15\n\
+                     default_timeout = 5\n",
                 );
                 for part in [
                     include_str!("../presets/dev_registries.toml"),

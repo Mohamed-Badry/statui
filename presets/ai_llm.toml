@@ -1,33 +1,76 @@
 # ==============================================================================
 # PRESET: AI & LLM Services
-# TARGET: OpenAI, Anthropic, Hugging Face, Replicate
+# TARGET: OpenAI, Anthropic, DeepSeek, Groq, Hugging Face, OpenRouter, Mistral,
+#         Cursor, Perplexity, Together AI, Replicate, Pinecone
 # ==============================================================================
 
 # -----------------------------------------------
 # statui :: Global Settings
 # -----------------------------------------------
-default_interval = 60
-default_timeout = 10
+default_interval = 15
+default_timeout = 5
 
 # -----------------------------------------------
 # statui :: Endpoints
 # -----------------------------------------------
 
+# --- FRONTIER LABS ---
+
 [[endpoints]]
 name = "OpenAI"
 url = "https://status.openai.com/api/v2/status.json"
-# Checks the official status page API (No key required)
 
 [[endpoints]]
 name = "Anthropic"
 url = "https://status.anthropic.com/api/v2/status.json"
 
 [[endpoints]]
+name = "DeepSeek"
+url = "https://status.deepseek.com/api/v2/status.json"
+
+[[endpoints]]
+name = "Mistral AI"
+url = "https://status.mistral.ai/"
+method = "HEAD"
+
+# --- INFERENCE & ROUTERS ---
+
+[[endpoints]]
+name = "Groq"
+url = "https://groqstatus.com/api/v2/status.json"
+
+[[endpoints]]
+name = "OpenRouter"
+url = "https://status.openrouter.ai/"
+method = "HEAD"
+
+[[endpoints]]
+name = "Together AI"
+url = "https://status.together.ai/"
+method = "HEAD"
+
+[[endpoints]]
 name = "Replicate"
-url = "https://api.replicate.com/"
-# Returns 200 OK with a welcome message
+url = "https://www.replicatestatus.com/"
+method = "HEAD"
+
+# --- AI TOOLS & INFRASTRUCTURE ---
+
+[[endpoints]]
+name = "Hugging Face"
+url = "https://status.huggingface.co/"
+method = "HEAD"
+
+[[endpoints]]
+name = "Cursor"
+url = "https://status.cursor.com/"
+method = "HEAD"
+
+[[endpoints]]
+name = "Perplexity"
+url = "https://status.perplexity.com/"
+method = "HEAD"
 
 [[endpoints]]
 name = "Pinecone"
 url = "https://status.pinecone.io/api/v2/status.json"
-

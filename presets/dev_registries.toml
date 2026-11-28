@@ -1,12 +1,13 @@
 # ==============================================================================
 # PRESET: Developer Registries
-# TARGET: Crates.io, PyPI, NPM, Go, Nuget, Packagist
+# TARGET: Crates.io, Docs.rs, NPM, JSR, PyPI, NixOS, Homebrew, Docker, Quay,
+#         Go Proxy, NuGet, Packagist, RubyGems, Maven Central, Hex.pm, GitHub
 # ==============================================================================
 
 # -----------------------------------------------
 # statui :: Global Settings
 # -----------------------------------------------
-default_interval = 30
+default_interval = 15
 default_timeout = 5
 
 # -----------------------------------------------
@@ -18,71 +19,85 @@ default_timeout = 5
 [[endpoints]]
 name = "Crates.io"
 url = "https://crates.io/api/v1/summary"
-# Returns real-time stats for the Rust registry
 
 [[endpoints]]
 name = "Docs.rs"
 url = "https://docs.rs/"
+method = "HEAD"
+
+# --- JAVASCRIPT / TYPESCRIPT ---
+
+[[endpoints]]
+name = "NPM Registry"
+url = "https://registry.npmjs.org/"
+
+[[endpoints]]
+name = "JSR"
+url = "https://jsr.io/"
+method = "HEAD"
 
 # --- PYTHON ---
 
 [[endpoints]]
 name = "PyPI"
 url = "https://pypi.org/simple/"
-# The root of the Python Package Index
+method = "HEAD"
+# HEAD avoids downloading the ~30MB index HTML on every check
 
-# [[endpoints]]
-# name = "PyPI Stats"
-# url = "https://pypi.org/stats/"
-# # Alternative check if simple/ is slow
-
-# --- JAVASCRIPT ---
+# --- SYSTEMS & PACKAGE MANAGERS ---
 
 [[endpoints]]
-name = "NPM Registry"
-url = "https://registry.npmjs.org/"
-# Returns the JSON root of the Node.js registry
+name = "NixOS Cache"
+url = "https://cache.nixos.org/nix-cache-info"
 
-# [[endpoints]]
-# name = "Yarn Mirror"
-# url = "https://registry.yarnpkg.com/"
-# # Alternative registry often used by Yarn
+[[endpoints]]
+name = "Homebrew"
+url = "https://formulae.brew.sh/"
+method = "HEAD"
 
 # --- CONTAINERS ---
 
 [[endpoints]]
+name = "Docker Status"
+url = "https://www.dockerstatus.com/"
+method = "HEAD"
+
+[[endpoints]]
 name = "Quay.io"
 url = "https://quay.io/api/v1/discovery"
-# Red Hat's container registry
+method = "HEAD"
 
 # --- OTHER LANGUAGES ---
 
 [[endpoints]]
 name = "Go Proxy"
 url = "https://proxy.golang.org/"
-# Vital for 'go get' / 'go mod download'
+method = "HEAD"
 
 [[endpoints]]
 name = "NuGet (.NET)"
 url = "https://api.nuget.org/v3/index.json"
-# The service index for .NET packages
 
 [[endpoints]]
 name = "Packagist (PHP)"
 url = "https://packagist.org/packages.json"
-# Composer repository
 
 [[endpoints]]
 name = "RubyGems"
 url = "https://rubygems.org/api/v1/gems/rails.json"
-# Checks availability of gem info
 
 [[endpoints]]
 name = "Maven Central"
 url = "https://repo1.maven.org/maven2/"
-# Root of the Java ecosystem
+method = "HEAD"
+
+[[endpoints]]
+name = "Hex.pm (Elixir)"
+url = "https://hex.pm/"
+method = "HEAD"
+
+# --- CODE HOSTING ---
 
 [[endpoints]]
 name = "GitHub API"
 url = "https://api.github.com/zen"
-# A lightweight endpoint that returns a philosophy quote

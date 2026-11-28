@@ -1,91 +1,100 @@
 # ==============================================================================
 # PRESET: Cloud & Infrastructure
-# TARGET: DNS Resolvers, AWS, Vercel, Heroku, Fly.io, Supabase
+# TARGET: DNS, Cloudflare, AWS, GCP, DigitalOcean, GitHub, Vercel, Fly.io,
+#         Railway, Render, Netlify, Heroku, Supabase, Neon, Tailscale, Sentry,
+#         Stripe
 # ==============================================================================
 
 # -----------------------------------------------
 # statui :: Global Settings
 # -----------------------------------------------
-default_interval = 60
+default_interval = 15
 default_timeout = 5
 
 # -----------------------------------------------
 # statui :: Endpoints
 # -----------------------------------------------
 
-# --- DNS & CONNECTIVITY ---
+# --- DNS & EDGE ---
 
 [[endpoints]]
 name = "Google DNS"
-url = "https://8.8.8.8"
-# Useful for checking general internet connectivity
+url = "https://dns.google/resolve?name=example.com"
 
 [[endpoints]]
-name = "Cloudflare DNS"
-url = "https://1.1.1.1"
+name = "Cloudflare Edge"
+url = "https://www.cloudflare.com/cdn-cgi/trace"
 
-# [[endpoints]]
-# name = "Cloudflare Trace"
-# url = "https://www.cloudflare.com/cdn-cgi/trace"
-# # Debug info about your connection to Cloudflare edge
-
-# [[endpoints]]
-# name = "OpenDNS"
-# url = "https://208.67.222.222"
+[[endpoints]]
+name = "Cloudflare Status"
+url = "https://www.cloudflarestatus.com/api/v2/status.json"
 
 # --- MAJOR CLOUDS ---
 
 [[endpoints]]
 name = "AWS Status"
 url = "https://health.aws.amazon.com/health/status"
-# Global AWS health check
+method = "HEAD"
 
 [[endpoints]]
 name = "GCP Status"
-url = "https://status.cloud.google.com/incidents.json"
-# Google Cloud Platform incidents
-
-# [[endpoints]]
-# name = "Azure Status"
-# url = "https://status.azure.com/en-us/status"
-# # Note: This is an HTML page, not JSON, but 200 OK means it's up.
+url = "https://status.cloud.google.com/"
+method = "HEAD"
 
 [[endpoints]]
 name = "DigitalOcean"
-url = "https://api.digitalocean.com/"
+url = "https://status.digitalocean.com/api/v2/status.json"
 
-# --- PAAS & SERVERLESS ---
+# --- PAAS & DEPLOYMENT ---
 
 [[endpoints]]
-name = "Vercel Status"
+name = "GitHub Status"
+url = "https://www.githubstatus.com/api/v2/status.json"
+
+[[endpoints]]
+name = "Vercel"
 url = "https://www.vercel-status.com/api/v2/status.json"
 
 [[endpoints]]
-name = "Heroku Status"
-url = "https://status.heroku.com/api/v4/current-status"
-
-[[endpoints]]
-name = "Fly.io Status"
+name = "Fly.io"
 url = "https://status.flyio.net/api/v2/status.json"
 
 [[endpoints]]
-name = "Railway Status"
+name = "Railway"
 url = "https://status.railway.app/api/v2/status.json"
 
 [[endpoints]]
-name = "Netlify Status"
-url = "https://www.netlifystatus.com/api/v2/status.json"
-
-# --- DATABASE CLOUDS ---
+name = "Render"
+url = "https://status.render.com/api/v2/status.json"
 
 [[endpoints]]
-name = "Supabase Status"
+name = "Netlify"
+url = "https://www.netlifystatus.com/api/v2/status.json"
+
+[[endpoints]]
+name = "Heroku"
+url = "https://status.heroku.com/api/v4/current-status"
+
+# --- DATABASES, NETWORKING & SAAS ---
+
+[[endpoints]]
+name = "Supabase"
 url = "https://status.supabase.com/api/v2/status.json"
 
-# [[endpoints]]
-# name = "Neon Status"
-# url = "https://status.neon.tech/api/v2/status.json"
+[[endpoints]]
+name = "Neon"
+url = "https://neonstatus.com/"
+method = "HEAD"
 
-# [[endpoints]]
-# name = "PlanetScale"
-# url = "https://www.planetscalestatus.com/api/v2/status.json"
+[[endpoints]]
+name = "Tailscale"
+url = "https://status.tailscale.com/api/v2/status.json"
+
+[[endpoints]]
+name = "Sentry"
+url = "https://status.sentry.io/api/v2/status.json"
+
+[[endpoints]]
+name = "Stripe"
+url = "https://status.stripe.com/"
+method = "HEAD"
