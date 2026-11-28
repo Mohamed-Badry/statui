@@ -34,11 +34,16 @@ Statui is a terminal-based dashboard for monitoring HTTP endpoints in real-time.
 It features a high-performance async backend that ensures the UI never freezes, even when monitoring dozens of slow endpoints simultaneously.
 
 ### Features
-- Real-time monitoring with visual sparklines and live latency tracking
+- Real-time monitoring with visual sparklines, uptime stats, and live latency tracking
 - Async backend powered by `tokio` for non-blocking I/O
-- Inspector panel to show details about specific endpoints with headers, history, and error logs
-- Configurable via TOML files, presets, and CLI arguments
+- Supports `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, and `HEAD` with JSON, raw, or file request bodies
+- Custom headers, Basic Auth, and `.env` variable expansion (`${VAR:-default}`)
+- Inspector panel with latency stats, availability history, and recent check logs
+- Configurable via TOML files, built-in presets, and CLI arguments
 - Compiles to a single static binary with zero runtime dependencies
+
+> [!NOTE]
+> Statui is intended for read-only or idempotent endpoints. Each endpoint sends an initial warm-up request on startup to establish the connection before measuring latency, so avoid pointing `POST`, `PUT`, or `DELETE` checks at endpoints with unwanted side effects.
 
 ---
 
@@ -72,19 +77,20 @@ Download directly from [GitHub Releases](https://github.com/Mohamed-Badry/statui
 
 ## Quick Start
 
-1. Create a config: \
-Statui looks for a `statui.toml` in your current directory. 
-
-2. Run:
+Try a built-in preset right away (no config file needed):
 ```bash
+statui --preset dev
+```
+
+Or generate a starter `statui.toml` and run it:
+```bash
+statui --init
 statui
-``` 
+```
 
-3. Try a Preset: \
-Need to monitor something quickly? Copy one of the presets in `presets` and run it:
+Pass a custom config file or override defaults from the CLI:
 ```bash
-# Monitors package registries for various languages.
-statui dev_registries.toml
+statui my_config.toml --interval 10 --timeout 3
 ```
 
 ---
@@ -93,8 +99,8 @@ statui dev_registries.toml
 
 | Key | Action |
 | :--- | :--- |
-| `q` | Quit |
-| `j` / `k` | Scroll Down/Scroll Up |
+| `q` / `Ctrl+C` | Quit |
+| `j` / `k` or `↓` / `↑` | Scroll Down / Scroll Up |
 | `i` | Toggle Inspector Pane (Endpoint Details) |
 
 ---
@@ -279,11 +285,12 @@ skip_cert_verification = true
 
 ## Presets
 
-Statui comes with pre-configured lists for popular domains:
+Statui comes with built-in presets for common services. Run one with `statui --preset <name>`, or save it locally with `statui --init --preset <name>`:
 
-* AI & LLMs: `presets/ai_llm.toml` (OpenAI, Anthropic, Replicate)
-* Cloud Infra: `presets/cloud_infra.toml` (AWS, Vercel, Heroku, DNS)
-* Dev Registries: `presets/dev_registries.toml` (Crates.io, PyPI, NPM)
+* `ai`: AI & LLM providers (OpenAI, Anthropic, DeepSeek, Groq, Hugging Face, etc.)
+* `cloud`: Cloud & infra status pages (AWS, GCP, Cloudflare, Vercel, GitHub, Supabase, etc.)
+* `dev`: Package registries (Crates.io, PyPI, NPM, NixOS Cache, Go Proxy, Docker, etc.)
+* `all`: All presets combined
 
 ---
 

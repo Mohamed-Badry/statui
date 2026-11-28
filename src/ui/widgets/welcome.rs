@@ -22,37 +22,49 @@ pub fn render_welcome_message(frame: &mut Frame) {
         Line::from("No endpoints loaded."),
         Line::from(""),
         Line::from(vec![
-            Span::raw("To get started, create a "),
+            Span::raw("Generate a starter config:  "),
             Span::styled(
-                "statui.toml",
+                "statui --init",
                 Style::default()
                     .fg(Theme::BORDER_FOCUSED)
                     .add_modifier(Modifier::BOLD),
             ),
-            Span::raw(" file in this directory,"),
         ]),
+        Line::from(vec![
+            Span::raw("Or try a built-in preset:   "),
+            Span::styled(
+                "statui --preset dev",
+                Style::default()
+                    .fg(Theme::BORDER_FOCUSED)
+                    .add_modifier(Modifier::BOLD),
+            ),
+        ]),
+        Line::from(""),
         // The Solution (Global)
         Line::from(vec![
-            Span::raw("or a "),
+            Span::raw("Or place a "),
             Span::styled(
                 "config.toml",
                 Style::default()
                     .fg(Theme::BORDER_FOCUSED)
                     .add_modifier(Modifier::BOLD),
             ),
-            Span::raw(" file in your app config folder:"),
+            Span::raw(" in your global config folder:"),
         ]),
         Line::from(Span::styled(
             config::get_default_config_dir(),
             Style::default().fg(Theme::DESC_FG),
         )),
         Line::from(""),
-        Line::from("Add your endpoints to the file and restart the app."),
-        Line::from(""),
         Line::from(vec![
             Span::raw("Press "),
             Span::styled(
                 "q",
+                Style::default().fg(Color::Red).add_modifier(Modifier::BOLD),
+            ),
+            Span::raw(" or "),
+            Span::styled(
+                "Ctrl+C",
                 Style::default().fg(Color::Red).add_modifier(Modifier::BOLD),
             ),
             Span::raw(" to quit."),
