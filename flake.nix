@@ -24,19 +24,19 @@
       releaseAssets = {
         x86_64-linux = {
           target = "x86_64-unknown-linux-musl";
-          hash = "sha256-CPXESfFDZ7+XXiOljO8SPWKcTTCQ6tQ9ckmA962QCIw=";
+          hash = "sha256-PBnKHZnxWKMVgLJGg7Lo6y0XHVs9BdLWxF/jzp8CcGs=";
         };
         aarch64-linux = {
           target = "aarch64-unknown-linux-gnu";
-          hash = "sha256-x29MsJpLxJi+/sZKYE3JxRj28peCgvGSC2/P+/5sqms=";
+          hash = "sha256-ZdDrL/LezsSMfZli/3DyTR5LrftDwMp3EdVxFXTZGAE=";
         };
         x86_64-darwin = {
           target = "x86_64-apple-darwin";
-          hash = "sha256-tUgpMeO+ubw976Z831TYXvgoEZrSKerpl9WlailbAMs=";
+          hash = "sha256-gVgYFXVaymN+XIqVnWpDrWsT0T1Dm+ZyoboOcEZFy1c=";
         };
         aarch64-darwin = {
           target = "aarch64-apple-darwin";
-          hash = "sha256-/jQtVioLzwcNo+ybQCwzTTK++6apSyWhM5BwMW9U5Cw=";
+          hash = "sha256-aum1Ermy9cEE6LTwIHU8XJYLTfh+kyfRIc/Ep5utsJ0=";
         };
       };
     in
