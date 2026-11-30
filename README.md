@@ -67,7 +67,7 @@ cargo install statui  # Compile from crates.io
 nix run github:Mohamed-Badry/statui             # Try without installing
 ```
 ```bash
-nix profile install github:Mohamed-Badry/statui # Install permanently
+nix profile add github:Mohamed-Badry/statui # Install permanently
 ```
 
 ### Pre-built Binaries
