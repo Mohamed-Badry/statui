@@ -82,7 +82,7 @@ Sleep 500ms
 
 # 6. Run with Arguments
 # This shows off the CLI parsing and the presets feature
-Type "statui presets/cloud_infra.toml"
+Type "statui --preset cloud"
 Sleep 1.5s 
 Enter
 Sleep 3s
@@ -134,7 +134,7 @@ Enter
 Sleep 500ms
 
 # 7. Run with Dev Registries
-Type "statui presets/dev_registries.toml"
+Type "statui --preset dev"
 Sleep 1.5s
 Enter
 Sleep 3s
